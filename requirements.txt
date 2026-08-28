@@ -1,5 +1,8 @@
+@"
 fastapi
 uvicorn
 requests
 python-dateutil
 pydantic
+opensky-api
+"@ | Set-Content .\requirements.txt
