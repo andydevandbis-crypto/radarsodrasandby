@@ -1,6 +1,8 @@
-fastapi
+﻿fastapi
 uvicorn
 requests
 python-dateutil
 pydantic
+itsdangerous
+python-multipart
 git+https://github.com/openskynetwork/opensky-api.git#subdirectory=python
