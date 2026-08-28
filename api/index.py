@@ -842,9 +842,7 @@ async def get_aircraft(
 
     try:
 
-        states = api.get_states(
-            bbox=bbox
-        )
+        states = api.get_states()
 
     except Exception as e:
 
