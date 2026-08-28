@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request, Form
+﻿from fastapi import FastAPI, Request, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, FileResponse, RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
@@ -70,7 +70,7 @@ AIRLINE_CODES = {
     "POL": "Polis Helicopter",
     "DOC": "Danish Ambulance Helicopter",
     "SEG": "South Sweden Flight Academy",
-    "SEK": "Ljungbyheds Aeronautiska Sällskap",
+    "SEK": "Ljungbyheds Aeronautiska SÃ¤llskap",
 
     "AEE": "Aegean Airlines",
     "EIN": "Aer Lingus",
@@ -128,7 +128,7 @@ AIRLINE_CODES = {
     "AUI": "Ukraine International Airlines",
     "VIR": "Virgin Atlantic",
     "VLG": "Vueling",
-    "WIF": "Widerøe",
+    "WIF": "WiderÃ¸e",
     "WZZ": "Wizz Air",
     "WMT": "Wizz Air",
     "UAE": "Emirates",
@@ -170,8 +170,8 @@ AIRLINE_CODES = {
     "AVA": "Avianca",
     "ARG": "Aerolineas Argentinas",
     "LAT": "LATAM Airlines",
-    "TAM": "TAM Linhas Aéreas",
-    "GLO": "Gol Linhas Aéreas",
+    "TAM": "TAM Linhas AÃ©reas",
+    "GLO": "Gol Linhas AÃ©reas",
 
     "ETH": "Ethiopian Airlines",
     "RAM": "Royal Air Maroc",
@@ -224,7 +224,7 @@ api = OpenSkyApi()
 
 
 # ============================================================
-# LOGIN-HJÄLP
+# LOGIN-HJÃ„LP
 # ============================================================
 
 def is_logged_in(request: Request):
@@ -232,7 +232,7 @@ def is_logged_in(request: Request):
 
 
 # ============================================================
-# HJÄLPFUNKTIONER
+# HJÃ„LPFUNKTIONER
 # ============================================================
 
 def distance_bearing(lat, lon):
@@ -527,7 +527,7 @@ def fetch_weather():
         ):
 
             wind = (
-                f"{wind_dir:03.0f}° "
+                f"{wind_dir:03.0f}Â° "
                 f"{wind_speed:02.0f} KT"
             )
 
@@ -556,13 +556,13 @@ def fetch_weather():
         )
 
         temp_text = (
-            f"{temp:.0f}°C"
+            f"{temp:.0f}Â°C"
             if temp is not None
             else "---"
         )
 
         dew_text = (
-            f"{dew:.0f}°C"
+            f"{dew:.0f}Â°C"
             if dew is not None
             else "---"
         )
@@ -759,7 +759,7 @@ async def login(
             padding-top:100px;
         ">
             <h2>ACCESS DENIED</h2>
-            <p>Fel användarnamn eller lösenord.</p>
+            <p>Fel anvÃ¤ndarnamn eller lÃ¶senord.</p>
             <a href="/login"
                style="color:#64FF78;">
                 TRY AGAIN
@@ -957,6 +957,70 @@ async def get_weather(
     return fetch_weather()
 
 
+
+# ============================================================
+# TEMPORARY OPENSKY CONNECTION TEST
+# ============================================================
+
+@app.get("/api/test-opensky")
+async def test_opensky():
+
+    try:
+        url = "https://opensky-network.org/api/states/all"
+
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Sodra-Sandby-Radar/1.0"
+            }
+        )
+
+        with urllib.request.urlopen(
+            req,
+            timeout=15
+        ) as response:
+
+            return {
+                "status": response.status,
+                "message": "OpenSky reachable from Render"
+            }
+
+    except Exception as e:
+
+        return {
+            "status": "ERROR",
+            "error": repr(e)
+        }
+
+
+@app.get("/api/test-opensky-bbox")
+async def test_opensky_bbox():
+
+    try:
+        bbox = (
+            RADAR_LAT - 0.8,
+            RADAR_LAT + 0.8,
+            RADAR_LON - 1.2,
+            RADAR_LON + 1.2,
+        )
+
+        states = api.get_states(
+            bbox=bbox
+        )
+
+        return {
+            "status": "OK",
+            "states": len(states.states) if states and states.states else 0,
+            "bbox": bbox
+        }
+
+    except Exception as e:
+
+        return {
+            "status": "ERROR",
+            "error": repr(e)
+        }
+
 # ============================================================
 # START
 # ============================================================
@@ -972,3 +1036,4 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=port
     )
+
