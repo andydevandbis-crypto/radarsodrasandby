@@ -1,0 +1,3458 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+
+<meta charset="UTF-8">
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+>
+
+<title>Södra Sandby Radar</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    background: #000;
+    color: #28FF46;
+    font-family: "Courier New", monospace;
+    overflow: hidden;
+}
+
+
+/* ============================================================
+   MAIN
+   ============================================================ */
+
+#main {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+}
+
+
+/* ============================================================
+   LEFT PANEL
+   ============================================================ */
+
+#left-panel {
+    width: 275px;
+    min-width: 275px;
+    height: 100vh;
+
+    padding: 10px;
+
+    background: #010A03;
+
+    border-right: 2px solid #197823;
+
+    overflow-y: auto;
+
+    flex-shrink: 0;
+}
+
+
+/* ============================================================
+   RADAR
+   ============================================================ */
+
+#radar-container {
+    flex: 1;
+    min-width: 0;
+
+    height: 100vh;
+
+    background: #000;
+
+    position: relative;
+
+    overflow: hidden;
+
+    touch-action: manipulation;
+}
+
+#radar-canvas {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    cursor: crosshair;
+
+    touch-action: manipulation;
+}
+
+
+/* ============================================================
+   RIGHT PANEL
+   ============================================================ */
+
+#right-panel {
+    width: 330px;
+    min-width: 330px;
+
+    height: 100vh;
+
+    padding: 10px;
+
+    background: #010A03;
+
+    border-left: 2px solid #197823;
+
+    overflow-y: auto;
+
+    flex-shrink: 0;
+}
+
+
+/* ============================================================
+   BOXES
+   ============================================================ */
+
+.box {
+    border: 1px solid #197823;
+
+    background: #020C04;
+
+    margin-bottom: 8px;
+
+    padding: 10px;
+}
+
+.box-title {
+    color: #64FF78;
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+    border-bottom: 1px solid #197823;
+
+    padding-bottom: 4px;
+
+    margin-bottom: 6px;
+}
+
+.box-divider {
+    border-bottom: 1px solid #197823;
+
+    margin: 4px 0 6px 0;
+}
+
+
+/* ============================================================
+   STATUS
+   ============================================================ */
+
+.stat-row {
+    display: flex;
+
+    justify-content: space-between;
+
+    padding: 2px 0;
+
+    font-size: 13px;
+}
+
+.stat-label {
+    color: #197823;
+}
+
+.stat-value {
+    color: #64FF78;
+}
+
+.stat-value-critical {
+    color: #FF6464;
+}
+
+
+/* ============================================================
+   TIME
+   ============================================================ */
+
+.time-row {
+    display: flex;
+
+    padding: 2px 0;
+
+    font-size: 13px;
+
+    font-family: "Courier New", monospace;
+}
+
+.time-label {
+    color: #197823;
+
+    width: 40px;
+
+    flex-shrink: 0;
+}
+
+.time-value {
+    color: #64FF78;
+
+    letter-spacing: 1px;
+}
+
+
+/* ============================================================
+   ALARM GUIDE
+   ============================================================ */
+
+.alarm-item {
+    display: flex;
+
+    align-items: center;
+
+    padding: 2px 0;
+
+    font-size: 12px;
+}
+
+.alarm-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    margin-right: 8px;
+
+    flex-shrink: 0;
+}
+
+.alarm-name {
+    width: 70px;
+
+    flex-shrink: 0;
+}
+
+.alarm-desc {
+    color: #197823;
+
+    font-size: 11px;
+}
+
+
+/* ============================================================
+   WEATHER
+   ============================================================ */
+
+.weather-row {
+    display: flex;
+
+    padding: 1px 0;
+
+    font-size: 12px;
+}
+
+.weather-label {
+    color: #197823;
+
+    width: 50px;
+
+    flex-shrink: 0;
+}
+
+.weather-value {
+    color: #64FF78;
+
+    flex: 1;
+}
+
+.weather-metar {
+    font-size: 10px;
+
+    word-break: break-all;
+}
+
+.weather-time {
+    font-size: 10px;
+
+    color: #197823;
+}
+
+
+/* ============================================================
+   SELECTED AIRCRAFT - DESKTOP
+   ============================================================ */
+
+.plane-card {
+    border: 2px solid #64FF78;
+
+    padding: 8px;
+
+    margin-bottom: 6px;
+
+    background: #030F06;
+
+    cursor: pointer;
+
+    position: relative;
+}
+
+.plane-card .left-border {
+    position: absolute;
+
+    left: 0;
+    top: 0;
+    bottom: 0;
+
+    width: 4px;
+}
+
+.plane-card .callsign {
+    font-weight: bold;
+
+    font-size: 14px;
+
+    margin-left: 4px;
+}
+
+.plane-card .airline {
+    font-size: 12px;
+
+    margin-left: 4px;
+
+    margin-top: 1px;
+}
+
+.plane-card .info-row {
+    font-size: 12px;
+
+    margin-left: 4px;
+
+    margin-top: 2px;
+}
+
+.plane-card .status {
+    font-size: 11px;
+
+    font-weight: bold;
+
+    margin-top: 2px;
+
+    margin-left: 4px;
+}
+
+
+/* ============================================================
+   LOGOUT
+   ============================================================ */
+
+.logout-button {
+    width: 100%;
+
+    margin-top: 4px;
+
+    padding: 9px 8px;
+
+    border: 1px solid #197823;
+
+    background: #020C04;
+
+    color: #64FF78;
+
+    font-family: "Courier New", monospace;
+
+    font-size: 12px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    text-align: center;
+
+    text-decoration: none;
+
+    display: block;
+}
+
+.logout-button:hover {
+    background: #08200C;
+
+    border-color: #64FF78;
+}
+
+
+/* ============================================================
+   CRITICAL FLASH
+   ============================================================ */
+
+.critical-flash {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    background: rgba(255, 0, 0, 0.15);
+
+    pointer-events: none;
+
+    animation: flash 0.15s infinite alternate;
+
+    z-index: 999;
+
+    display: none;
+}
+
+@keyframes flash {
+
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #010A03;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #197823;
+}
+
+
+/* ============================================================
+   TABLET / IPAD
+   ============================================================ */
+
+@media (max-width: 1199px) {
+
+    body {
+        overflow: hidden;
+    }
+
+    #main {
+        display: block;
+
+        width: 100vw;
+        height: 100vh;
+    }
+
+    /*
+       På tablet använder vi inte desktop-panelerna
+       som sidopaneler.
+    */
+
+    #left-panel {
+        position: absolute;
+
+        top: 0;
+        left: 0;
+
+        width: 100%;
+
+        height: auto;
+
+        min-width: 0;
+
+        max-height: 92px;
+
+        padding: 6px;
+
+        z-index: 20;
+
+        border-right: none;
+
+        border-bottom: 1px solid #197823;
+
+        overflow: hidden;
+
+        display: flex;
+
+        gap: 6px;
+
+        background: rgba(1, 10, 3, 0.94);
+    }
+
+    #left-panel .box {
+        margin: 0;
+
+        padding: 5px 7px;
+
+        flex: 1;
+
+        min-width: 0;
+    }
+
+    #left-panel .box-title {
+        font-size: 10px;
+
+        padding-bottom: 2px;
+
+        margin-bottom: 3px;
+    }
+
+    #left-panel .stat-row {
+        font-size: 10px;
+
+        padding: 1px 0;
+    }
+
+    /*
+       Alarm guide och weather är mindre prioriterade
+       i tablet-läget.
+    */
+
+    #left-panel .box:nth-child(2),
+    #left-panel .box:nth-child(4) {
+        display: none;
+    }
+
+    #left-panel .box:nth-child(3) {
+        display: block;
+    }
+
+    #right-panel {
+        display: none;
+    }
+
+    #radar-container {
+        width: 100vw;
+
+        height: 100vh;
+    }
+
+    .logout-button {
+        position: absolute;
+
+        right: 7px;
+        top: 7px;
+
+        width: auto;
+
+        margin: 0;
+
+        padding: 6px 10px;
+
+        z-index: 50;
+    }
+}
+
+
+/* ============================================================
+   PHONE
+   ============================================================ */
+
+@media (max-width: 767px) {
+
+    #left-panel {
+        max-height: 58px;
+
+        padding: 4px;
+
+        gap: 4px;
+    }
+
+    /*
+       Telefonen visar bara det viktigaste.
+    */
+
+    #left-panel .box {
+        padding: 3px 5px;
+    }
+
+    #left-panel .box-title {
+        display: none;
+    }
+
+    #left-panel .box:nth-child(2),
+    #left-panel .box:nth-child(3),
+    #left-panel .box:nth-child(4) {
+        display: none;
+    }
+
+    #left-panel .box:nth-child(1) {
+        display: block;
+    }
+
+    #left-panel .stat-row {
+        display: inline-flex;
+
+        margin-right: 8px;
+
+        font-size: 9px;
+    }
+
+    #left-panel .stat-label {
+        margin-right: 3px;
+    }
+
+    #left-panel .stat-row:nth-child(1),
+    #left-panel .stat-row:nth-child(3) {
+        display: none;
+    }
+
+    .logout-button {
+        font-size: 10px;
+
+        padding: 5px 8px;
+
+        top: 5px;
+        right: 5px;
+    }
+
+    #radar-canvas {
+        cursor: pointer;
+    }
+}
+
+
+/* ============================================================
+   VERY SMALL PHONE
+   ============================================================ */
+
+@media (max-width: 380px) {
+
+    #left-panel {
+        max-height: 50px;
+    }
+
+    #left-panel .stat-row {
+        font-size: 8px;
+    }
+
+    .logout-button {
+        font-size: 9px;
+
+        padding: 4px 6px;
+    }
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div id="main">
+
+
+    <!-- ======================================================
+         LEFT PANEL
+         ====================================================== -->
+
+    <div id="left-panel">
+
+        <div class="box">
+
+            <div class="box-title">
+                RADAR STATUS
+            </div>
+
+            <div class="stat-row">
+                <span class="stat-label">
+                    NEXT UPDATE
+                </span>
+
+                <span
+                    class="stat-value"
+                    id="next-update"
+                >
+                    --.- s
+                </span>
+            </div>
+
+            <div class="stat-row">
+                <span class="stat-label">
+                    AIRCRAFT
+                </span>
+
+                <span
+                    class="stat-value"
+                    id="aircraft-count"
+                >
+                    0
+                </span>
+            </div>
+
+            <div class="stat-row">
+                <span class="stat-label">
+                    SELECTED
+                </span>
+
+                <span
+                    class="stat-value"
+                    id="selected-count"
+                >
+                    0
+                </span>
+            </div>
+
+            <div class="stat-row">
+                <span class="stat-label">
+                    STATUS
+                </span>
+
+                <span
+                    class="stat-value"
+                    id="sys-status"
+                >
+                    ACTIVE
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- ALARM GUIDE -->
+
+        <div class="box">
+
+            <div class="box-title">
+                ALARM GUIDE
+            </div>
+
+            <div class="alarm-item">
+
+                <div
+                    class="alarm-dot"
+                    style="background:#50FFFF;"
+                ></div>
+
+                <span
+                    class="alarm-name"
+                    style="color:#50FFFF;"
+                >
+                    INBOUND
+                </span>
+
+                <span class="alarm-desc">
+                    Approaching radar
+                </span>
+
+            </div>
+
+
+            <div class="alarm-item">
+
+                <div
+                    class="alarm-dot"
+                    style="background:#9696FF;"
+                ></div>
+
+                <span
+                    class="alarm-name"
+                    style="color:#9696FF;"
+                >
+                    OUTBOUND
+                </span>
+
+                <span class="alarm-desc">
+                    Leaving radar area
+                </span>
+
+            </div>
+
+
+            <div class="alarm-item">
+
+                <div
+                    class="alarm-dot"
+                    style="background:#FF8C14;"
+                ></div>
+
+                <span
+                    class="alarm-name"
+                    style="color:#FF8C14;"
+                >
+                    WARNING
+                </span>
+
+                <span class="alarm-desc">
+                    &lt;= 10 KM
+                </span>
+
+            </div>
+
+
+            <div class="alarm-item">
+
+                <div
+                    class="alarm-dot"
+                    style="background:#FF6464;"
+                ></div>
+
+                <span
+                    class="alarm-name"
+                    style="color:#FF6464;"
+                >
+                    CRITICAL
+                </span>
+
+                <span class="alarm-desc">
+                    &lt;= 5 KM
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- TIME -->
+
+        <div class="box">
+
+            <div class="box-title">
+                TIME
+            </div>
+
+            <div class="time-row">
+
+                <span class="time-label">
+                    CEST
+                </span>
+
+                <span
+                    class="time-value"
+                    id="local-time"
+                >
+                    --:--:--
+                </span>
+
+            </div>
+
+
+            <div class="time-row">
+
+                <span class="time-label">
+                    UTC
+                </span>
+
+                <span
+                    class="time-value"
+                    id="utc-time"
+                >
+                    --:--:--
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- WEATHER -->
+
+        <div class="box">
+
+            <div class="box-title">
+                ESMS / MALMO AIRPORT
+            </div>
+
+            <div class="weather-row">
+                <span class="weather-label">
+                    WIND
+                </span>
+
+                <span
+                    class="weather-value"
+                    id="w-wind"
+                >
+                    ---
+                </span>
+            </div>
+
+
+            <div class="weather-row">
+                <span class="weather-label">
+                    VIS
+                </span>
+
+                <span
+                    class="weather-value"
+                    id="w-vis"
+                >
+                    ---
+                </span>
+            </div>
+
+
+            <div class="weather-row">
+                <span class="weather-label">
+                    TEMP
+                </span>
+
+                <span
+                    class="weather-value"
+                    id="w-temp"
+                >
+                    ---
+                </span>
+            </div>
+
+
+            <div class="weather-row">
+                <span class="weather-label">
+                    DEW
+                </span>
+
+                <span
+                    class="weather-value"
+                    id="w-dew"
+                >
+                    ---
+                </span>
+            </div>
+
+
+            <div class="weather-row">
+                <span class="weather-label">
+                    QNH
+                </span>
+
+                <span
+                    class="weather-value"
+                    id="w-qnh"
+                >
+                    ---
+                </span>
+            </div>
+
+
+            <div class="weather-row">
+                <span class="weather-label">
+                    CLOUD
+                </span>
+
+                <span
+                    class="weather-value"
+                    id="w-cloud"
+                >
+                    ---
+                </span>
+            </div>
+
+
+            <div class="box-divider"></div>
+
+
+            <div class="weather-row">
+
+                <span class="weather-label">
+                    METAR
+                </span>
+
+                <span
+                    class="weather-value weather-metar"
+                    id="w-metar"
+                >
+                    ---
+                </span>
+
+            </div>
+
+
+            <div class="weather-row">
+
+                <span class="weather-label">
+                    TIME
+                </span>
+
+                <span
+                    class="weather-value weather-time"
+                    id="w-time"
+                >
+                    ---
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOGOUT -->
+
+        <a
+            href="/logout"
+            class="logout-button"
+        >
+            LOGOUT
+        </a>
+
+    </div>
+
+
+    <!-- ======================================================
+         RADAR
+         ====================================================== -->
+
+    <div id="radar-container">
+
+        <canvas id="radar-canvas"></canvas>
+
+        <div
+            id="critical-flash"
+            class="critical-flash"
+        ></div>
+
+    </div>
+
+
+    <!-- ======================================================
+         RIGHT PANEL - DESKTOP
+         ====================================================== -->
+
+    <div id="right-panel">
+
+        <div class="box">
+
+            <div class="box-title">
+                SELECTED AIRCRAFT
+            </div>
+
+            <div id="selected-list"></div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+
+// ============================================================
+// KONFIG
+// ============================================================
+
+const UPDATE_INTERVAL = 20000;
+
+const SWEEP_PERIOD = 20;
+
+const RADAR_RANGE_KM = 50;
+
+const WARNING_RADIUS_KM = 10;
+
+const CRITICAL_RADIUS_KM = 5;
+
+const RADAR_LAT = 55.7200;
+
+const RADAR_LON = 13.3500;
+
+const MALMO_LAT = 55.5363;
+
+const MALMO_LON = 13.3762;
+
+const KASTRUP_LAT = 55.6181;
+
+const KASTRUP_LON = 12.6560;
+
+
+// ============================================================
+// AIRLINE CODES
+// ============================================================
+
+const AIRLINE_CODES = {
+
+    "SAS": "Scandinavian Airlines",
+    "RYR": "Ryanair",
+    "NOZ": "Norwegian",
+    "KLM": "KLM Royal Dutch Airlines",
+    "DLH": "Lufthansa",
+    "BAW": "British Airways",
+    "SWR": "Swiss",
+    "FIN": "Finnair",
+    "AAL": "American Airlines",
+    "DAL": "Delta",
+    "UAL": "United",
+    "POL": "Polis Helicopter",
+    "DOC": "Danish Ambulance",
+    "SEG": "South Sweden Flight Academy",
+    "SEK": "Ljungbyheds Aeronautiska Sällskap",
+    "AEE": "Aegean Airlines",
+    "EIN": "Aer Lingus",
+    "ABN": "Air Albania",
+    "BTI": "Air Baltic",
+    "ABB": "Air Belgium",
+    "DLA": "Air Dolomiti",
+    "AEA": "Air Europa",
+    "AFR": "Air France",
+    "GRL": "Air Greenland",
+    "AMC": "Air Malta",
+    "MLV": "Air Moldova",
+    "ANE": "Air Nostrum",
+    "TAP": "TAP Air Portugal",
+    "ASL": "Air Serbia",
+    "MNE": "Air Montenegro",
+    "AWT": "Albawings",
+    "AUA": "Austrian Airlines",
+    "FLI": "Atlantic Airways",
+    "AHY": "Azerbaijan Airlines",
+    "BEL": "Brussels Airlines",
+    "LZB": "Bulgaria Air",
+    "CFG": "Condor",
+    "CTN": "Croatia Airlines",
+    "CYP": "Cyprus Airways",
+    "CSA": "Czech Airlines",
+    "DTR": "Danish Air Transport",
+    "EZY": "EasyJet",
+    "EJU": "EasyJet Europe",
+    "EDW": "Edelweiss Air",
+    "EWG": "Eurowings",
+    "IBE": "Iberia",
+    "ICE": "Icelandair",
+    "ITY": "ITA Airways",
+    "EXS": "Jet2",
+    "LOT": "LOT Polish Airlines",
+    "LGL": "Luxair",
+    "NAX": "Norwegian Air Shuttle",
+    "PGT": "Pegasus Airlines",
+    "FYI": "PLAY",
+    "SBI": "S7 Airlines",
+    "SXS": "SunExpress",
+    "ROT": "Tarom",
+    "TUB": "TUI fly Belgium",
+    "TUI": "TUI fly Deutschland",
+    "THY": "Turkish Airlines",
+    "AUI": "Ukraine International Airlines",
+    "VIR": "Virgin Atlantic",
+    "VLG": "Vueling",
+    "WIF": "Widerøe",
+    "WZZ": "Wizz Air",
+    "WMT": "Wizz Air",
+    "UAE": "Emirates",
+    "QTR": "Qatar Airways",
+    "ETD": "Etihad Airways",
+    "MSR": "EgyptAir",
+    "JZR": "Jazeera Airways",
+    "RJA": "Royal Jordanian",
+    "LYN": "Flynas",
+    "FAD": "Flyadeal",
+    "IRA": "Iran Air",
+    "MAH": "MEA Middle East Airlines",
+    "ANA": "All Nippon Airways",
+    "CAO": "Air China Cargo",
+    "JAL": "Japan Airlines",
+    "KAL": "Korean Air",
+    "CES": "China Eastern Airlines",
+    "CSN": "China Southern Airlines",
+    "CCA": "Air China",
+    "SIA": "Singapore Airlines",
+    "THA": "Thai Airways",
+    "MAS": "Malaysia Airlines",
+    "CXA": "Xiamen Airlines",
+    "CPA": "Cathay Pacific",
+    "PAL": "Philippine Airlines",
+    "VJC": "VietJet Air",
+    "HVN": "Vietnam Airlines",
+    "SLM": "Surinam Airways",
+    "AVA": "Avianca",
+    "ARG": "Aerolineas Argentinas",
+    "LAT": "LATAM Airlines",
+    "TAM": "TAM Linhas Aéreas",
+    "GLO": "Gol Linhas Aéreas",
+    "ETH": "Ethiopian Airlines",
+    "RAM": "Royal Air Maroc",
+    "SAW": "South African Airways",
+    "KQA": "Kenya Airways",
+    "ETR": "Eritrean Airlines",
+    "RWD": "RwandAir",
+    "ALG": "Air Algerie"
+};
+
+
+function getAirline(callsign) {
+
+    if (!callsign) {
+        return "---";
+    }
+
+    const code =
+        callsign
+            .trim()
+            .toUpperCase()
+            .slice(0, 3);
+
+    return AIRLINE_CODES[code] || code;
+}
+
+
+// ============================================================
+// STATE
+// ============================================================
+
+let aircraft = [];
+
+let selected = new Set();
+
+let mobileSelectedId = null;
+
+let sweepAngle = 0;
+
+let lastUpdate = 0;
+
+let centerX = 0;
+
+let centerY = 0;
+
+let radarRadius = 0;
+
+let criticalActive = false;
+
+let criticalStart = 0;
+
+let smoothPos = {};
+
+
+// ------------------------------------------------------------
+// HÅLL KVAR FLYGPLAN MELLAN UPDATES
+// ------------------------------------------------------------
+
+const aircraftCache = new Map();
+
+const AIRCRAFT_KEEP_MS = 45000;
+
+
+// ============================================================
+// DOM
+// ============================================================
+
+const canvas =
+    document.getElementById(
+        "radar-canvas"
+    );
+
+const ctx =
+    canvas.getContext("2d");
+
+const radarContainer =
+    document.getElementById(
+        "radar-container"
+    );
+
+
+// ============================================================
+// RESPONSIVE
+// ============================================================
+
+function isMobileOrTablet() {
+
+    return window.innerWidth < 1200;
+}
+
+function isPhone() {
+
+    return window.innerWidth < 768;
+}
+
+
+// ============================================================
+// RESIZE
+// ============================================================
+
+function resizeCanvas() {
+
+    const rect =
+        radarContainer.getBoundingClientRect();
+
+    const dpr =
+        window.devicePixelRatio || 1;
+
+    const width =
+        Math.max(
+            1,
+            rect.width
+        );
+
+    const height =
+        Math.max(
+            1,
+            rect.height
+        );
+
+    canvas.width =
+        Math.round(
+            width * dpr
+        );
+
+    canvas.height =
+        Math.round(
+            height * dpr
+        );
+
+    canvas.style.width =
+        width + "px";
+
+    canvas.style.height =
+        height + "px";
+
+    ctx.setTransform(
+        dpr,
+        0,
+        0,
+        dpr,
+        0,
+        0
+    );
+
+    centerX =
+        width / 2;
+
+    centerY =
+        height / 2;
+
+    /*
+       Desktop:
+       42% av minsta dimensionen.
+
+       Tablet/telefon:
+       något större för att använda mer av skärmen.
+    */
+
+    if (isMobileOrTablet()) {
+
+        radarRadius =
+            Math.min(
+                width,
+                height
+            ) * 0.43;
+
+    } else {
+
+        radarRadius =
+            Math.min(
+                width,
+                height
+            ) * 0.42;
+    }
+}
+
+window.addEventListener(
+    "resize",
+    resizeCanvas
+);
+
+
+// ============================================================
+// DISTANCE & BEARING
+// ============================================================
+
+function distanceBearing(
+    lat,
+    lon
+) {
+
+    const lat1 =
+        RADAR_LAT *
+        Math.PI /
+        180;
+
+    const lon1 =
+        RADAR_LON *
+        Math.PI /
+        180;
+
+    const lat2 =
+        lat *
+        Math.PI /
+        180;
+
+    const lon2 =
+        lon *
+        Math.PI /
+        180;
+
+    const dlat =
+        lat2 -
+        lat1;
+
+    const dlon =
+        lon2 -
+        lon1;
+
+    const a =
+        Math.sin(dlat / 2) ** 2 +
+        Math.cos(lat1) *
+        Math.cos(lat2) *
+        Math.sin(dlon / 2) ** 2;
+
+    const c =
+        2 *
+        Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
+        );
+
+    const distance =
+        6371.0 * c;
+
+    const x =
+        Math.sin(dlon) *
+        Math.cos(lat2);
+
+    const y =
+        Math.cos(lat1) *
+        Math.sin(lat2) -
+        Math.sin(lat1) *
+        Math.cos(lat2) *
+        Math.cos(dlon);
+
+    let bearing =
+        Math.atan2(
+            x,
+            y
+        ) *
+        180 /
+        Math.PI;
+
+    bearing =
+        (
+            bearing +
+            360
+        ) % 360;
+
+    return {
+        distance,
+        bearing
+    };
+}
+
+
+// ============================================================
+// AIRCRAFT API
+// ============================================================
+
+async function fetchAircraft() {
+
+    try {
+
+        const res =
+            await fetch(
+                "/api/aircraft",
+                {
+                    cache: "no-store"
+                }
+            );
+
+        if (!res.ok) {
+
+            throw new Error(
+                `HTTP ${res.status}`
+            );
+        }
+
+        const data =
+            await res.json();
+
+        if (data.error) {
+
+            console.error(
+                "Aircraft error:",
+                data.error
+            );
+
+            /*
+               Viktigt:
+               Vi tömmer INTE aircraft här.
+               Senaste kända planen får ligga kvar.
+            */
+
+            return false;
+        }
+
+        const incoming =
+            data.aircraft || [];
+
+        const now =
+            Date.now();
+
+        /*
+           Uppdatera cache med nya data.
+        */
+
+        incoming.forEach(p => {
+
+            if (!p.icao24) {
+                return;
+            }
+
+            aircraftCache.set(
+                p.icao24,
+                {
+                    ...p,
+                    _lastSeen: now
+                }
+            );
+        });
+
+        /*
+           Ta bort flygplan först efter 45 sekunder.
+           Detta hindrar dem från att blinka bort
+           mellan två OpenSky-uppdateringar.
+        */
+
+        for (
+            const [
+                id,
+                p
+            ] of aircraftCache.entries()
+        ) {
+
+            if (
+                now -
+                p._lastSeen >
+                AIRCRAFT_KEEP_MS
+            ) {
+
+                aircraftCache.delete(id);
+
+                selected.delete(id);
+
+                if (
+                    mobileSelectedId === id
+                ) {
+                    mobileSelectedId = null;
+                }
+
+                delete smoothPos[id];
+            }
+        }
+
+        aircraft =
+            Array.from(
+                aircraftCache.values()
+            );
+
+        document
+            .getElementById(
+                "aircraft-count"
+            )
+            .textContent =
+            aircraft.length;
+
+        return true;
+
+    } catch (e) {
+
+        console.error(
+            "Aircraft fetch error:",
+            e
+        );
+
+        /*
+           Behåll befintliga flygplan
+           vid nätverks/API-fel.
+        */
+
+        return false;
+    }
+}
+
+
+// ============================================================
+// WEATHER API
+// ============================================================
+
+async function fetchWeather() {
+
+    try {
+
+        const res =
+            await fetch(
+                "/api/weather",
+                {
+                    cache: "no-store"
+                }
+            );
+
+        if (!res.ok) {
+
+            throw new Error(
+                `HTTP ${res.status}`
+            );
+        }
+
+        const data =
+            await res.json();
+
+        if (data.error) {
+
+            console.error(
+                "Weather error:",
+                data.error
+            );
+
+            document
+                .getElementById(
+                    "w-wind"
+                )
+                .textContent =
+                "OFFLINE";
+
+            document
+                .getElementById(
+                    "w-vis"
+                )
+                .textContent =
+                "---";
+
+            document
+                .getElementById(
+                    "w-temp"
+                )
+                .textContent =
+                "---";
+
+            document
+                .getElementById(
+                    "w-dew"
+                )
+                .textContent =
+                "---";
+
+            document
+                .getElementById(
+                    "w-qnh"
+                )
+                .textContent =
+                "---";
+
+            document
+                .getElementById(
+                    "w-cloud"
+                )
+                .textContent =
+                "---";
+
+            document
+                .getElementById(
+                    "w-metar"
+                )
+                .textContent =
+                data.error;
+
+            document
+                .getElementById(
+                    "w-time"
+                )
+                .textContent =
+                "---";
+
+            return;
+        }
+
+        document
+            .getElementById(
+                "w-wind"
+            )
+            .textContent =
+            data.wind || "---";
+
+        document
+            .getElementById(
+                "w-vis"
+            )
+            .textContent =
+            data.visibility || "---";
+
+        document
+            .getElementById(
+                "w-temp"
+            )
+            .textContent =
+            data.temperature || "---";
+
+        document
+            .getElementById(
+                "w-dew"
+            )
+            .textContent =
+            data.dewpoint || "---";
+
+        document
+            .getElementById(
+                "w-qnh"
+            )
+            .textContent =
+            data.qnh || "---";
+
+        document
+            .getElementById(
+                "w-cloud"
+            )
+            .textContent =
+            data.cloud || "---";
+
+        document
+            .getElementById(
+                "w-metar"
+            )
+            .textContent =
+            data.metar || "---";
+
+        document
+            .getElementById(
+                "w-time"
+            )
+            .textContent =
+            data.time || "---";
+
+    } catch (e) {
+
+        console.error(
+            "Weather fetch error:",
+            e
+        );
+
+        document
+            .getElementById(
+                "w-wind"
+            )
+            .textContent =
+            "OFFLINE";
+
+        document
+            .getElementById(
+                "w-metar"
+            )
+            .textContent =
+            "WEATHER ERROR";
+    }
+}
+
+
+// ============================================================
+// GET AIRCRAFT SCREEN POSITION
+// ============================================================
+
+function getAircraftPosition(p) {
+
+    if (
+        p.distance === null ||
+        p.distance === undefined ||
+        p.distance > RADAR_RANGE_KM
+    ) {
+        return null;
+    }
+
+    const r =
+        (
+            p.distance /
+            RADAR_RANGE_KM
+        ) *
+        radarRadius;
+
+    const angle =
+        (
+            p.bearing -
+            90
+        ) *
+        Math.PI /
+        180;
+
+    const targetX =
+        centerX +
+        Math.cos(angle) *
+        r;
+
+    const targetY =
+        centerY +
+        Math.sin(angle) *
+        r;
+
+    const id =
+        p.icao24;
+
+    if (!smoothPos[id]) {
+
+        smoothPos[id] = {
+            x: targetX,
+            y: targetY
+        };
+    }
+
+    smoothPos[id].x +=
+        (
+            targetX -
+            smoothPos[id].x
+        ) * 0.15;
+
+    smoothPos[id].y +=
+        (
+            targetY -
+            smoothPos[id].y
+        ) * 0.15;
+
+    return {
+        x: smoothPos[id].x,
+        y: smoothPos[id].y
+    };
+}
+
+
+// ============================================================
+// DRAW RADAR
+// ============================================================
+
+function drawRadar() {
+
+    const rect =
+        radarContainer.getBoundingClientRect();
+
+    const width =
+        rect.width;
+
+    const height =
+        rect.height;
+
+    ctx.clearRect(
+        0,
+        0,
+        width,
+        height
+    );
+
+    const range =
+        radarRadius;
+
+
+    // ========================================================
+    // MAIN CIRCLE
+    // ========================================================
+
+    ctx.strokeStyle =
+        "#28FF46";
+
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        centerX,
+        centerY,
+        range,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.stroke();
+
+
+    // ========================================================
+    // RANGE RINGS
+    // ========================================================
+
+    ctx.lineWidth = 1;
+
+    ctx.strokeStyle =
+        "#197823";
+
+    for (
+        let i = 0.25;
+        i < 1;
+        i += 0.25
+    ) {
+
+        ctx.beginPath();
+
+        ctx.arc(
+            centerX,
+            centerY,
+            range * i,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.stroke();
+    }
+
+
+    // ========================================================
+    // WARNING RING
+    // ========================================================
+
+    const warnR =
+        range *
+        (
+            WARNING_RADIUS_KM /
+            RADAR_RANGE_KM
+        );
+
+    ctx.strokeStyle =
+        "#FF8C14";
+
+    ctx.lineWidth = 2;
+
+    ctx.setLineDash([
+        5,
+        5
+    ]);
+
+    ctx.beginPath();
+
+    ctx.arc(
+        centerX,
+        centerY,
+        warnR,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+
+    // ========================================================
+    // CRITICAL RING
+    // ========================================================
+
+    const critR =
+        range *
+        (
+            CRITICAL_RADIUS_KM /
+            RADAR_RANGE_KM
+        );
+
+    ctx.strokeStyle =
+        "#FF6464";
+
+    ctx.lineWidth = 2;
+
+    ctx.setLineDash([
+        5,
+        5
+    ]);
+
+    ctx.beginPath();
+
+    ctx.arc(
+        centerX,
+        centerY,
+        critR,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+
+    // ========================================================
+    // CENTER
+    // ========================================================
+
+    ctx.fillStyle =
+        "#64FF78";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        centerX,
+        centerY,
+        4,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+
+    // ========================================================
+    // COMPASS
+    // ========================================================
+
+    ctx.fillStyle =
+        "#64FF78";
+
+    ctx.font =
+        isPhone()
+            ? "bold 18px Courier New"
+            : "bold 26px Courier New";
+
+    ctx.textAlign =
+        "center";
+
+    ctx.textBaseline =
+        "middle";
+
+    const off =
+        isPhone()
+            ? 10
+            : 20;
+
+    ctx.fillText(
+        "N",
+        centerX,
+        centerY -
+        range -
+        off -
+        (
+            isPhone()
+                ? 10
+                : 20
+        )
+    );
+
+    ctx.fillText(
+        "S",
+        centerX,
+        centerY +
+        range +
+        off
+    );
+
+    ctx.fillText(
+        "W",
+        centerX -
+        range -
+        off -
+        (
+            isPhone()
+                ? 8
+                : 16
+        ),
+        centerY
+    );
+
+    ctx.fillText(
+        "E",
+        centerX +
+        range +
+        off +
+        (
+            isPhone()
+                ? 0
+                : 0
+        ),
+        centerY
+    );
+
+
+    // ========================================================
+    // AIRPORTS
+    // ========================================================
+
+    drawAirport(
+        MALMO_LAT,
+        MALMO_LON
+    );
+
+    drawAirport(
+        KASTRUP_LAT,
+        KASTRUP_LON
+    );
+
+
+    // ========================================================
+    // AIRCRAFT
+    // ========================================================
+
+    aircraft.forEach(p => {
+
+        const pos =
+            getAircraftPosition(p);
+
+        if (!pos) {
+            return;
+        }
+
+        const x =
+            pos.x;
+
+        const y =
+            pos.y;
+
+        const color =
+            p.color ||
+            "#64FF78";
+
+        const sel =
+            selected.has(
+                p.icao24
+            );
+
+        /*
+           Selected ring
+        */
+
+        if (sel) {
+
+            ctx.strokeStyle =
+                color;
+
+            ctx.lineWidth = 2;
+
+            ctx.beginPath();
+
+            ctx.arc(
+                x,
+                y,
+                isMobileOrTablet()
+                    ? 14
+                    : 13,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.stroke();
+        }
+
+
+        /*
+           Aircraft size
+        */
+
+        const rad =
+            p.warning_level === "critical"
+                ? 8
+                : p.warning_level === "warning"
+                    ? 7
+                    : p.warning_level === "inbound"
+                        ? 7
+                        : p.warning_level === "outbound"
+                            ? 7
+                            : 5;
+
+
+        /*
+           Aircraft dot
+        */
+
+        ctx.fillStyle =
+            color;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,
+            y,
+            rad,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+
+        /*
+           Heading
+        */
+
+        if (
+            p.heading !== null &&
+            p.heading !== undefined
+        ) {
+
+            const ha =
+                (
+                    p.heading -
+                    90
+                ) *
+                Math.PI /
+                180;
+
+            const headingLength =
+                isPhone()
+                    ? 32
+                    : 45;
+
+            const ex =
+                x +
+                Math.cos(ha) *
+                headingLength;
+
+            const ey =
+                y +
+                Math.sin(ha) *
+                headingLength;
+
+            ctx.strokeStyle =
+                color;
+
+            ctx.lineWidth = 2;
+
+            ctx.beginPath();
+
+            ctx.moveTo(
+                x,
+                y
+            );
+
+            ctx.lineTo(
+                ex,
+                ey
+            );
+
+            ctx.stroke();
+        }
+
+
+        /*
+           Callsign
+        */
+
+        /*
+           På telefon/tablet visar vi inte
+           full callsign-etikett för alla plan.
+           Detta frigör mycket skärmyta.
+        */
+
+        if (!isMobileOrTablet()) {
+
+            ctx.fillStyle =
+                color;
+
+            ctx.font =
+                "13px Courier New";
+
+            ctx.textAlign =
+                "left";
+
+            ctx.textBaseline =
+                "bottom";
+
+            ctx.fillText(
+                p.callsign ||
+                "UNKNOWN",
+                x + 10,
+                y - 8
+            );
+        }
+
+    });
+
+
+    // ========================================================
+    // MOBILE SELECTED AIRCRAFT
+    // ========================================================
+
+    if (
+        isMobileOrTablet() &&
+        mobileSelectedId
+    ) {
+
+        const p =
+            aircraft.find(
+                x =>
+                    x.icao24 ===
+                    mobileSelectedId
+            );
+
+        if (p) {
+
+            const pos =
+                getAircraftPosition(p);
+
+            if (pos) {
+
+                drawMobileAircraftInfo(
+                    p,
+                    pos.x,
+                    pos.y
+                );
+            }
+
+        } else {
+
+            mobileSelectedId =
+                null;
+        }
+    }
+
+
+    // ========================================================
+    // SWEEP
+    // ========================================================
+
+    const swRad =
+        (
+            sweepAngle -
+            90
+        ) *
+        Math.PI /
+        180;
+
+    const sx =
+        centerX +
+        Math.cos(swRad) *
+        range;
+
+    const sy =
+        centerY +
+        Math.sin(swRad) *
+        range;
+
+    ctx.strokeStyle =
+        "#64FF78";
+
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        centerX,
+        centerY
+    );
+
+    ctx.lineTo(
+        sx,
+        sy
+    );
+
+    ctx.stroke();
+
+
+    // ========================================================
+    // COUNTDOWN
+    // ========================================================
+
+    const elapsed =
+        (
+            Date.now() -
+            lastUpdate
+        ) / 1000;
+
+    const rem =
+        Math.max(
+            0,
+            UPDATE_INTERVAL / 1000 -
+            elapsed
+        );
+
+    document
+        .getElementById(
+            "next-update"
+        )
+        .textContent =
+        rem.toFixed(1) +
+        " s";
+}
+
+
+// ============================================================
+// MOBILE AIRCRAFT INFO
+// ============================================================
+
+function drawMobileAircraftInfo(
+    p,
+    aircraftX,
+    aircraftY
+) {
+
+    const color =
+        p.color ||
+        "#64FF78";
+
+    const width =
+        isPhone()
+            ? Math.min(
+                220,
+                radarContainer.clientWidth -
+                20
+            )
+            : 260;
+
+    const height =
+        isPhone()
+            ? 112
+            : 120;
+
+    /*
+       Försök placera rutan ovanför planet.
+       Om det inte får plats flyttas den nedanför.
+    */
+
+    let boxX =
+        aircraftX -
+        width / 2;
+
+    let boxY =
+        aircraftY -
+        height -
+        22;
+
+    const padding = 10;
+
+    if (
+        boxX < padding
+    ) {
+        boxX = padding;
+    }
+
+    if (
+        boxX +
+        width >
+        radarContainer.clientWidth -
+        padding
+    ) {
+
+        boxX =
+            radarContainer.clientWidth -
+            width -
+            padding;
+    }
+
+    if (
+        boxY < 65
+    ) {
+
+        boxY =
+            aircraftY +
+            22;
+    }
+
+    if (
+        boxY +
+        height >
+        radarContainer.clientHeight -
+        padding
+    ) {
+
+        boxY =
+            radarContainer.clientHeight -
+            height -
+            padding;
+    }
+
+
+    /*
+       Box
+    */
+
+    ctx.fillStyle =
+        "rgba(1, 10, 3, 0.96)";
+
+    ctx.strokeStyle =
+        color;
+
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.rect(
+        boxX,
+        boxY,
+        width,
+        height
+    );
+
+    ctx.fill();
+
+    ctx.stroke();
+
+
+    /*
+       Connection line
+    */
+
+    ctx.strokeStyle =
+        color;
+
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        aircraftX,
+        aircraftY
+    );
+
+    ctx.lineTo(
+        Math.max(
+            boxX + 15,
+            Math.min(
+                aircraftX,
+                boxX + width - 15
+            )
+        ),
+        boxY +
+        (
+            boxY > aircraftY
+                ? 0
+                : height
+        )
+    );
+
+    ctx.stroke();
+
+
+    /*
+       Text
+    */
+
+    const callsign =
+        p.callsign ||
+        "UNKNOWN";
+
+    const airline =
+        p.airline_name ||
+        getAirline(
+            callsign
+        );
+
+    const altitude =
+        p.altitude !== null &&
+        p.altitude !== undefined
+            ? p.altitude.toFixed(0) +
+              " m"
+            : "---";
+
+    const speed =
+        p.velocity !== null &&
+        p.velocity !== undefined
+            ? (
+                p.velocity *
+                1.94384
+            ).toFixed(0) +
+            " KT"
+            : "---";
+
+    const heading =
+        p.heading !== null &&
+        p.heading !== undefined
+            ? p.heading.toFixed(0) +
+              "°"
+            : "---";
+
+    const level =
+        (
+            p.warning_level ||
+            "normal"
+        ).toUpperCase();
+
+
+    const lineHeight =
+        isPhone()
+            ? 17
+            : 18;
+
+
+    ctx.textAlign =
+        "left";
+
+    ctx.textBaseline =
+        "top";
+
+
+    /*
+       Callsign
+    */
+
+    ctx.fillStyle =
+        color;
+
+    ctx.font =
+        "bold 14px Courier New";
+
+    ctx.fillText(
+        callsign,
+        boxX + 9,
+        boxY + 8
+    );
+
+
+    /*
+       Airline
+    */
+
+    ctx.font =
+        "11px Courier New";
+
+    ctx.fillText(
+        airline,
+        boxX + 9,
+        boxY + 27
+    );
+
+
+    /*
+       Information
+    */
+
+    ctx.font =
+        "11px Courier New";
+
+    ctx.fillText(
+        "ALT: " +
+        altitude +
+        "  SPD: " +
+        speed,
+        boxX + 9,
+        boxY + 47
+    );
+
+    ctx.fillText(
+        "HDG: " +
+        heading,
+        boxX + 9,
+        boxY + 65
+    );
+
+
+    /*
+       Status
+    */
+
+    ctx.font =
+        "bold 11px Courier New";
+
+    ctx.fillText(
+        level,
+        boxX + 9,
+        boxY + 86
+    );
+
+
+    /*
+       Mobile hint
+    */
+
+    ctx.fillStyle =
+        "#197823";
+
+    ctx.font =
+        "9px Courier New";
+
+    ctx.fillText(
+        "TAP AIRCRAFT TO CLOSE",
+        boxX + 9,
+        boxY + 101
+    );
+}
+
+
+// ============================================================
+// AIRPORT
+// ============================================================
+
+function drawAirport(
+    lat,
+    lon
+) {
+
+    const d =
+        distanceBearing(
+            lat,
+            lon
+        );
+
+    if (
+        d.distance >
+        RADAR_RANGE_KM
+    ) {
+        return;
+    }
+
+    const r =
+        (
+            d.distance /
+            RADAR_RANGE_KM
+        ) *
+        radarRadius;
+
+    const angle =
+        (
+            d.bearing -
+            90
+        ) *
+        Math.PI /
+        180;
+
+    const x =
+        centerX +
+        Math.cos(angle) *
+        r;
+
+    const y =
+        centerY +
+        Math.sin(angle) *
+        r;
+
+    const size =
+        isPhone()
+            ? 5
+            : 7;
+
+    ctx.fillStyle =
+        "#64FF78";
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        x,
+        y - size
+    );
+
+    ctx.lineTo(
+        x - size,
+        y + size
+    );
+
+    ctx.lineTo(
+        x + size,
+        y + size
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+}
+
+
+// ============================================================
+// SELECTED AIRCRAFT - DESKTOP
+// ============================================================
+
+function updateSelected() {
+
+    const container =
+        document.getElementById(
+            "selected-list"
+        );
+
+    container.innerHTML = "";
+
+    const sel =
+        aircraft.filter(
+            p =>
+                selected.has(
+                    p.icao24
+                )
+        );
+
+    sel.sort(
+        (
+            a,
+            b
+        ) =>
+            (
+                a.distance ||
+                9999
+            ) -
+            (
+                b.distance ||
+                9999
+            )
+    );
+
+    document
+        .getElementById(
+            "selected-count"
+        )
+        .textContent =
+        sel.length;
+
+
+    if (
+        sel.length === 0
+    ) {
+
+        container.innerHTML =
+            `
+            <div style="
+                color:#197823;
+                font-size:12px;
+                text-align:center;
+                padding:20px;
+            ">
+                No aircraft selected
+            </div>
+            `;
+
+        return;
+    }
+
+
+    sel.forEach(p => {
+
+        const div =
+            document.createElement(
+                "div"
+            );
+
+        div.className =
+            "plane-card";
+
+        const color =
+            p.color ||
+            "#64FF78";
+
+        div.style.borderColor =
+            color;
+
+
+        const lvl =
+            (
+                p.warning_level ||
+                "normal"
+            ).toUpperCase();
+
+
+        const airline =
+            getAirline(
+                p.callsign
+            );
+
+
+        const distance =
+            p.distance !== null &&
+            p.distance !== undefined
+                ? p.distance.toFixed(1)
+                : "---";
+
+
+        const alt =
+            p.altitude !== null &&
+            p.altitude !== undefined
+                ? p.altitude.toFixed(0) +
+                  " m"
+                : "---";
+
+
+        const spd =
+            p.velocity !== null &&
+            p.velocity !== undefined
+                ? (
+                    p.velocity *
+                    1.94384
+                ).toFixed(0) +
+                  " KT"
+                : "---";
+
+
+        const hdg =
+            p.heading !== null &&
+            p.heading !== undefined
+                ? p.heading.toFixed(0) +
+                  "°"
+                : "---";
+
+
+        const from =
+            p.from ||
+            "---";
+
+
+        div.innerHTML =
+            `
+            <div
+                class="left-border"
+                style="
+                    background:${color};
+                "
+            >
+            </div>
+
+            <div
+                class="callsign"
+                style="
+                    color:${color};
+                "
+            >
+                ${p.callsign || "UNKNOWN"}
+                FROM: ${from}
+                Distans: ${distance} km
+            </div>
+
+            <div
+                class="airline"
+                style="
+                    color:${color};
+                "
+            >
+                ${airline}
+            </div>
+
+            <div
+                class="info-row"
+                style="
+                    color:${color};
+                "
+            >
+                ALT: ${alt}
+                SPD: ${spd}
+                HDG: ${hdg}
+            </div>
+
+            <div
+                class="status"
+                style="
+                    color:${color};
+                "
+            >
+                ${lvl}
+            </div>
+            `;
+
+
+        div.addEventListener(
+            "click",
+            () => {
+
+                selected.delete(
+                    p.icao24
+                );
+
+                delete smoothPos[
+                    p.icao24
+                ];
+
+                updateSelected();
+            }
+        );
+
+
+        container.appendChild(
+            div
+        );
+
+    });
+}
+
+
+// ============================================================
+// CRITICAL FLASH
+// ============================================================
+
+function checkCritical() {
+
+    const crit =
+        aircraft.filter(
+            p =>
+                p.warning_level ===
+                "critical"
+        );
+
+
+    const flash =
+        document.getElementById(
+            "critical-flash"
+        );
+
+
+    const status =
+        document.getElementById(
+            "sys-status"
+        );
+
+
+    if (
+        crit.length > 0 &&
+        !criticalActive
+    ) {
+
+        criticalActive =
+            true;
+
+        criticalStart =
+            Date.now();
+
+        flash.style.display =
+            "block";
+    }
+
+
+    if (
+        criticalActive &&
+        crit.length === 0
+    ) {
+
+        criticalActive =
+            false;
+
+        flash.style.display =
+            "none";
+    }
+
+
+    if (
+        criticalActive &&
+        (
+            Date.now() -
+            criticalStart
+        ) > 5000
+    ) {
+
+        criticalActive =
+            false;
+
+        flash.style.display =
+            "none";
+    }
+
+
+    status.textContent =
+        criticalActive
+            ? "CRITICAL"
+            : "ACTIVE";
+
+
+    status.style.color =
+        criticalActive
+            ? "#FF6464"
+            : "#64FF78";
+
+
+    status.className =
+        criticalActive
+            ? "stat-value-critical"
+            : "stat-value";
+}
+
+
+// ============================================================
+// FIND AIRCRAFT AT SCREEN POSITION
+// ============================================================
+
+function findAircraftAt(
+    mx,
+    my
+) {
+
+    let closest =
+        null;
+
+    let closestDist =
+        Infinity;
+
+
+    aircraft.forEach(p => {
+
+        const pos =
+            getAircraftPosition(p);
+
+        if (!pos) {
+            return;
+        }
+
+        const d =
+            Math.hypot(
+                mx - pos.x,
+                my - pos.y
+            );
+
+
+        /*
+           Lite större klickyta på
+           telefon/tablet.
+        */
+
+        const hitRadius =
+            isMobileOrTablet()
+                ? 24
+                : 18;
+
+
+        if (
+            d <
+            hitRadius &&
+            d <
+            closestDist
+        ) {
+
+            closest =
+                p;
+
+            closestDist =
+                d;
+        }
+
+    });
+
+
+    return closest;
+}
+
+
+// ============================================================
+// CANVAS CLICK / TOUCH
+// ============================================================
+
+canvas.addEventListener(
+    "click",
+    (e) => {
+
+        const rect =
+            canvas.getBoundingClientRect();
+
+        const mx =
+            e.clientX -
+            rect.left;
+
+        const my =
+            e.clientY -
+            rect.top;
+
+
+        const closest =
+            findAircraftAt(
+                mx,
+                my
+            );
+
+
+        if (!closest) {
+
+            /*
+               På mobil:
+               tryck utanför flygplan
+               stänger vald info.
+            */
+
+            if (
+                isMobileOrTablet()
+            ) {
+
+                mobileSelectedId =
+                    null;
+
+                selected.clear();
+
+                updateSelected();
+            }
+
+            return;
+        }
+
+
+        const id =
+            closest.icao24;
+
+
+        if (
+            isMobileOrTablet()
+        ) {
+
+            /*
+               MOBIL/TABLET
+
+               Bara ett flygplan visas
+               som valt åt gången.
+            */
+
+            if (
+                mobileSelectedId === id
+            ) {
+
+                mobileSelectedId =
+                    null;
+
+                selected.delete(id);
+
+            } else {
+
+                selected.clear();
+
+                selected.add(id);
+
+                mobileSelectedId =
+                    id;
+            }
+
+            updateSelected();
+
+            return;
+        }
+
+
+        /*
+           DESKTOP
+
+           Behåll befintlig multi-select.
+        */
+
+        if (
+            selected.has(id)
+        ) {
+
+            selected.delete(id);
+
+            delete smoothPos[id];
+
+        } else {
+
+            selected.add(id);
+        }
+
+        updateSelected();
+    }
+);
+
+
+// ============================================================
+// TIME
+// ============================================================
+
+function updateTime() {
+
+    const now =
+        new Date();
+
+
+    const sweden =
+        new Date(
+            now.toLocaleString(
+                "en-US",
+                {
+                    timeZone:
+                        "Europe/Stockholm"
+                }
+            )
+        );
+
+
+    const utc =
+        new Date(
+            now.toLocaleString(
+                "en-US",
+                {
+                    timeZone:
+                        "UTC"
+                }
+            )
+        );
+
+
+    const swedenStr =
+        sweden.getFullYear() +
+        "-" +
+        String(
+            sweden.getMonth() + 1
+        ).padStart(
+            2,
+            "0"
+        ) +
+        "-" +
+        String(
+            sweden.getDate()
+        ).padStart(
+            2,
+            "0"
+        ) +
+        " " +
+        String(
+            sweden.getHours()
+        ).padStart(
+            2,
+            "0"
+        ) +
+        ":" +
+        String(
+            sweden.getMinutes()
+        ).padStart(
+            2,
+            "0"
+        ) +
+        ":" +
+        String(
+            sweden.getSeconds()
+        ).padStart(
+            2,
+            "0"
+        );
+
+
+    document
+        .getElementById(
+            "local-time"
+        )
+        .textContent =
+        swedenStr;
+
+
+    let hours =
+        utc.getHours();
+
+
+    hours =
+        hours % 12 ||
+        12;
+
+
+    const utcStr =
+        utc.getFullYear() +
+        "-" +
+        String(
+            utc.getMonth() + 1
+        ).padStart(
+            2,
+            "0"
+        ) +
+        "-" +
+        String(
+            utc.getDate()
+        ).padStart(
+            2,
+            "0"
+        ) +
+        " " +
+        String(
+            hours
+        ).padStart(
+            2,
+            "0"
+        ) +
+        ":" +
+        String(
+            utc.getMinutes()
+        ).padStart(
+            2,
+            "0"
+        ) +
+        ":" +
+        String(
+            utc.getSeconds()
+        ).padStart(
+            2,
+            "0"
+        );
+
+
+    document
+        .getElementById(
+            "utc-time"
+        )
+        .textContent =
+        utcStr;
+}
+
+
+// ============================================================
+// MAIN LOOP
+// ============================================================
+
+let lastFrame = 0;
+
+
+function mainLoop(timestamp) {
+
+    const dt =
+        lastFrame
+            ? (
+                timestamp -
+                lastFrame
+            ) / 1000
+            : 0.016;
+
+
+    lastFrame =
+        timestamp;
+
+
+    sweepAngle =
+        (
+            sweepAngle +
+            (
+                360 /
+                SWEEP_PERIOD
+            ) *
+            dt
+        ) % 360;
+
+
+    if (
+        Date.now() -
+        lastUpdate >
+        UPDATE_INTERVAL
+    ) {
+
+        fetchAircraft()
+            .then(
+                success => {
+
+                    if (success) {
+
+                        updateSelected();
+
+                    }
+
+                    checkCritical();
+                }
+            );
+
+
+        fetchWeather();
+
+
+        lastUpdate =
+            Date.now();
+    }
+
+
+    drawRadar();
+
+
+    checkCritical();
+
+
+    requestAnimationFrame(
+        mainLoop
+    );
+}
+
+
+// ============================================================
+// INIT
+// ============================================================
+
+resizeCanvas();
+
+
+fetchAircraft()
+    .then(
+        () => {
+
+            updateSelected();
+
+            checkCritical();
+        }
+    );
+
+
+fetchWeather();
+
+
+lastUpdate =
+    Date.now();
+
+
+updateTime();
+
+
+setInterval(
+    updateTime,
+    1000
+);
+
+
+requestAnimationFrame(
+    mainLoop
+);
+
+</script>
+
+</body>
+</html>

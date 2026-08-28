@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Södra Sandby Radar - Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #28FF46;
+            font-family: 'Courier New', monospace;
+
+            height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #login-container {
+            width: 350px;
+            max-width: 90%;
+
+            border: 2px solid #197823;
+
+            background: #010A03;
+
+            padding: 20px;
+
+            box-shadow:
+                0 0 20px rgba(40, 255, 70, 0.08);
+        }
+
+        .box-title {
+            color: #64FF78;
+
+            font-size: 18px;
+            font-weight: bold;
+
+            border-bottom: 1px solid #197823;
+
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+
+            text-align: center;
+        }
+
+        .label {
+            display: block;
+
+            color: #197823;
+
+            font-size: 12px;
+
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+
+            background: #000;
+
+            color: #64FF78;
+
+            border: 1px solid #197823;
+
+            padding: 10px;
+
+            margin-bottom: 14px;
+
+            font-family: 'Courier New', monospace;
+
+            font-size: 14px;
+
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #64FF78;
+
+            box-shadow:
+                0 0 5px
+                rgba(100, 255, 120, 0.25);
+        }
+
+        button {
+            width: 100%;
+
+            background: #020C04;
+
+            color: #64FF78;
+
+            border: 1px solid #197823;
+
+            padding: 10px;
+
+            font-family: 'Courier New', monospace;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #031807;
+
+            border-color: #64FF78;
+        }
+
+        .status {
+            margin-top: 15px;
+
+            border-top: 1px solid #197823;
+
+            padding-top: 10px;
+
+            color: #197823;
+
+            font-size: 11px;
+
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login-container">
+
+        <div class="box-title">
+            SÖDRA SANDBY RADAR
+        </div>
+
+        <form action="/login" method="POST">
+
+            <label class="label">
+                USERNAME
+            </label>
+
+            <input
+                type="text"
+                name="username"
+                autocomplete="username"
+                required
+            >
+
+            <label class="label">
+                PASSWORD
+            </label>
+
+            <input
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">
+                [ ACCESS RADAR ]
+            </button>
+
+        </form>
+
+        <div class="status">
+            SECURE RADAR SYSTEM
+        </div>
+
+    </div>
+
+</body>
+</html>
